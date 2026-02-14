@@ -7,13 +7,11 @@ Script to extract information needed for data generation from low-dimensional si
 in a source dataset and add it to the source dataset. Basically a stripped down version of 
 dataset_states_to_obs.py script in the robomimic codebase, with a handful of modifications.
 
-Example usage:
-    
-    # prepare a source dataset collected on robosuite Stack task
-    python prepare_src_dataset.py --dataset /path/to/stack.hdf5 --env_interface MG_Stack --env_interface_type robosuite
+Example usage (from repository root):
 
-    # prepare a source dataset collected on robosuite Square task, but only use first 10 demos, and write output to new hdf5
-    python prepare_src_dataset.py --dataset /path/to/square.hdf5 --env_interface MG_Square --env_interface_type robosuite --n 10 --output /tmp/square_new.hdf5
+    python -m mimicgen.scripts.prepare_src_dataset --dataset /path/to/stack.hdf5 --env_interface MG_Stack --env_interface_type robosuite
+
+    python -m mimicgen.scripts.prepare_src_dataset --dataset /path/to/square.hdf5 --env_interface MG_Square --env_interface_type robosuite --n 10 --output /tmp/square_new.hdf5
 """
 import os
 import shutil
@@ -24,11 +22,18 @@ import numpy as np
 from copy import deepcopy
 from tqdm import tqdm
 
-import robomimic
-import robomimic.utils.tensor_utils as TensorUtils
-import robomimic.utils.file_utils as FileUtils
-import robomimic.utils.env_utils as EnvUtils
-from robomimic.envs.env_base import EnvBase
+try:
+    import robomimic
+    import robomimic.utils.tensor_utils as TensorUtils
+    import robomimic.utils.file_utils as FileUtils
+    import robomimic.utils.env_utils as EnvUtils
+    from robomimic.envs.env_base import EnvBase
+except ModuleNotFoundError as e:
+    raise ModuleNotFoundError(
+        "robomimic is required for prepare_src_dataset. With mimicgen conda env active and from repo root, run:\n"
+        "  pip install -e third_party/robomimic\n"
+        "If you use robosuite for data generation, also run: pip install -e third_party/robosuite"
+    ) from e
 
 import mimicgen
 import mimicgen.utils.file_utils as MG_FileUtils

@@ -50,6 +50,12 @@ if __name__ == "__main__":
         help="set this flag to do a dry run to only print which datasets would be downloaded"
     )
 
+    parser.add_argument(
+        "--overwrite",
+        action='store_true',
+        help="overwrite existing files without prompting (useful for scripts)"
+    )
+
     args = parser.parse_args()
 
     # set default base directory for downloads
@@ -84,6 +90,6 @@ if __name__ == "__main__":
                 repo_id=HF_REPO_ID,
                 filename=url,
                 download_dir=download_dir,
-                check_overwrite=True,
+                check_overwrite=not args.overwrite,
             )
         print("")

@@ -20,10 +20,6 @@ from glob import glob
 from tqdm import tqdm
 from huggingface_hub import hf_hub_download
 
-import robomimic
-import robomimic.utils.tensor_utils as TensorUtils
-from robomimic.utils.file_utils import url_is_alive
-
 import mimicgen
 from mimicgen.datagen.datagen_info import DatagenInfo
 
@@ -264,6 +260,7 @@ def write_demo_to_hdf5(
     ep_data_grp.create_dataset("actions", data=np.array(actions))
 
     # write simulator states
+    import robomimic.utils.tensor_utils as TensorUtils
     if isinstance(states[0], dict):
         states = TensorUtils.list_of_flat_dict_to_dict_of_list(states)
         for k in states:
@@ -393,6 +390,7 @@ def download_url_from_gdrive(url, download_dir, check_overwrite=True):
         check_overwrite (bool): if True, will sanity check the download fpath to make sure a file of that name
             doesn't already exist there
     """
+    from robomimic.utils.file_utils import url_is_alive
     assert url_is_alive(url), "@download_url_from_gdrive got unreachable url: {}".format(url)
 
     with tempfile.TemporaryDirectory() as td:

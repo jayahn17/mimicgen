@@ -165,11 +165,35 @@ def make_reset_video(
 
 
 if __name__ == "__main__":
-    output_folder = os.path.expanduser(OUTPUT_FOLDER)
+    parser = argparse.ArgumentParser(description="Write reset-distribution videos for MimicGen tasks.")
+    parser.add_argument(
+        "--output_folder",
+        type=str,
+        default=None,
+        help="Folder to write videos (default: {}).".format(OUTPUT_FOLDER),
+    )
+    parser.add_argument(
+        "--tasks",
+        type=str,
+        nargs="*",
+        default=None,
+        help="If set, only run these task names (e.g. square). Default: all in DATASET_INFOS.",
+    )
+    args = parser.parse_args()
+
+    output_folder = os.path.expanduser(args.output_folder or OUTPUT_FOLDER)
     if not os.path.exists(output_folder):
         os.makedirs(output_folder)
 
-    for d in DATASET_INFOS:
+    infos = DATASET_INFOS
+    if args.tasks is not None:
+        tasks_set = set(args.tasks)
+        infos = [d for d in DATASET_INFOS if d.get("name") in tasks_set]
+        if not infos:
+            raise ValueError("No DATASET_INFOS entries for tasks: {}. Available names: {}.".format(
+                args.tasks, list({d.get("name") for d in DATASET_INFOS})))
+
+    for d in infos:
         assert "envs" in d
         robot_names = ["Panda"] * len(d["envs"])
         need_robot_ext = False

@@ -11,6 +11,7 @@ The global variables at the top of the file should be configured manually.
 See https://robomimic.github.io/docs/tutorials/hyperparam_scan.html for more info.
 """
 import os
+import re
 import json
 import shutil
 
@@ -32,10 +33,10 @@ CONFIG_DIR = "/tmp/core_configs"
 OUTPUT_FOLDER = "/tmp/core_datasets"
 
 # number of trajectories to generate (or attempt to generate)
-NUM_TRAJ = 1000
+NUM_TRAJ = 10
 
 # whether to guarantee that many successful trajectories (e.g. keep running until that many successes, or stop at that many attempts)
-GUARANTEE = True
+GUARANTEE = False
 
 # whether to run a quick debug run instead of full generation
 DEBUG = False
@@ -363,6 +364,8 @@ def main():
     real_run_lines = []
     for line in run_lines:
         line = line.strip().replace("train.py", "generate_dataset.py")
+        # Use module form so commands work from repo root regardless of cwd
+        line = re.sub(r"python\s+\S*generate_dataset\.py", "python -m mimicgen.scripts.generate_dataset", line)
         line += " --auto-remove-exp"
         real_run_lines.append(line)
     run_lines = real_run_lines

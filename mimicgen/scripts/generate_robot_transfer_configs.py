@@ -12,6 +12,7 @@ The global variables at the top of the file should be configured manually.
 See https://robomimic.github.io/docs/tutorials/hyperparam_scan.html for more info.
 """
 import os
+import re
 import json
 import shutil
 
@@ -210,6 +211,7 @@ def main():
     real_run_lines = []
     for line in run_lines:
         line = line.strip().replace("train.py", "generate_dataset.py")
+        line = re.sub(r"python\s+\S*generate_dataset\.py", "python -m mimicgen.scripts.generate_dataset", line)
         line += " --auto-remove-exp"
         real_run_lines.append(line)
     run_lines = real_run_lines
